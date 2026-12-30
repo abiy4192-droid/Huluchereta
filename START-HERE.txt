@@ -1,0 +1,59 @@
+HULUCHERETA ON WAMPSERVER  -  START HERE
+=========================================
+
+A. FIRST TIME (about 10 minutes)
+--------------------------------
+1. Start WampServer. Wait until the tray icon is GREEN.
+2. Copy this whole "huluchereta" folder into  C:\wamp64\www\   (or C:\wamp64\www\Web\ - any folder is fine).
+3. Tray icon > Apache > Apache modules > tick "rewrite_module" (skip if it already has a tick).
+4. Open http://localhost/phpmyadmin   User: root   Password: (empty)   > Log in.
+   Click "Import" > Choose File > select  huluchereta\database\huluchereta.sql  > Import.
+5. Open http://localhost/Web/huluchereta/wamp-check.php   (use your own folder path).
+   Fix every line that says FIX (the page tells you how).
+6. Open http://localhost/Web/huluchereta/setup-admin.php and create YOUR Super Admin (name, email, password).
+   Then DELETE the file setup-admin.php.
+7. Open http://localhost/Web/huluchereta/ and log in with that Super Admin.
+   On the Super Admin page create your Editor accounts. Contractors and clients register themselves.
+
+ALREADY HAVE THE OLD DEMO DATA IN YOUR DATABASE?
+  phpMyAdmin > huluchereta > Import > database/remove-demo-data.sql  (keeps real registered users),
+  then do step 6 above.
+
+B. TO SEND THE OTP CODE BY REAL EMAIL
+-------------------------------------
+1. In the Gmail account the site will send from:
+   - Google Account > Security > turn on "2-Step Verification".
+   - Open https://myaccount.google.com/apppasswords > name it Huluchereta > Create.
+   - Copy the 16-letter password.
+2. Open  huluchereta\api\config.php  in Notepad. At the top fill in:
+        $GMAIL_ADDRESS      = 'huluchereta.noreply@gmail.com';
+        $GMAIL_APP_PASSWORD = 'abcdefghijklmnop';
+   Save. (Leave both empty = no real email; the code just appears on screen.)
+3. Tray icon > Restart All Services.
+4. Register with an email address you can open. The code arrives in that inbox (check Spam).
+
+   If the page says "TLS failed":   change  'verify_tls' => true  to  false  in config.php.
+   If it says "Authentication failed": make a new App Password and paste it again.
+
+C. UPLOAD LIMITS (needed for registering with documents)
+--------------------------------------------------------
+wamp-check.php shows the php.ini file path. Open that file in Notepad (run Notepad as administrator), then set
+        upload_max_filesize = 20M
+        post_max_size = 40M
+Save and Restart All Services.
+
+D. WHEN THE SITE IS READY FOR REAL USERS
+----------------------------------------
+- In config.php set  'debug' => false  and change $JWT_SECRET to your own long random text.
+- Delete wamp-check.php.
+- Back up: the database (phpMyAdmin > huluchereta > Export) and the folder api\storage\uploads.
+
+E. WHERE DATA IS STORED
+-----------------------
+Text data  : MySQL database "huluchereta" (tables users, contractor_profiles, client_profiles, applications, documents, tenders, bids...).
+Files      : huluchereta\api\storage\uploads\
+
+
+UPDATING AN EXISTING DATABASE FOR THE NEW "DESCRIPTION / MATERIALS" FIELDS (version 2026.12.20)
+  phpMyAdmin > huluchereta > SQL tab > paste the contents of database/add-description-fields.sql > Go  (run it only once; your data is kept).
+  A fresh import of database/huluchereta.sql already includes them.
